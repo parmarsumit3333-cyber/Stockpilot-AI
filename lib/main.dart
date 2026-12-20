@@ -124,9 +124,15 @@ class _StockPilotAppState extends State<StockPilotApp> {
     ],
   };
 
-  late final Map<String, Future<List<StockCardDto>>> _tabFutures = {
-    for (final key in _tabKeys) key: _loadTab(key),
-  };
+  late Map<String, Future<List<StockCardDto>>> _tabFutures;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabFutures = {
+      for (final key in _tabKeys) key: _loadTab(key),
+    };
+  }
 
   Future<List<StockCardDto>> _loadTab(String tab) async {
     final fallback = _demoData[tab] ?? const <StockCardDto>[];
@@ -145,9 +151,9 @@ class _StockPilotAppState extends State<StockPilotApp> {
 
   void _refreshAll() {
     setState(() {
-      for (final key in _tabKeys) {
-        _tabFutures[key] = _loadTab(key);
-      }
+      _tabFutures = {
+        for (final key in _tabKeys) key: _loadTab(key),
+      };
     });
   }
 
