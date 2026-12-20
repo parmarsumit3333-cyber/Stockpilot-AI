@@ -16,11 +16,11 @@ class StockCardDto {
   final bool isDemo;
 
   factory StockCardDto.fromJson(Map<String, dynamic> json) => StockCardDto(
-        title: json['title'] as String? ?? 'Unknown',
-        signal: json['signal'] as String? ?? 'WAIT',
-        summary: json['summary'] as String? ?? '',
-        timestampUtc: json['timestampUtc'] as String? ?? '',
-        isDemo: json['isDemo'] as bool? ?? true,
+        title: (json['title'] ?? 'Unknown').toString(),
+        signal: (json['signal'] ?? 'WAIT').toString(),
+        summary: (json['summary'] ?? '').toString(),
+        timestampUtc: (json['timestampUtc'] ?? '').toString(),
+        isDemo: json['isDemo'] == true,
       );
 }
 
@@ -33,7 +33,7 @@ class StockApiClient {
             baseUrl: baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
             connectTimeout: const Duration(seconds: 10),
             receiveTimeout: const Duration(seconds: 20),
-            headers: {'Accept': 'application/json'},
+            headers: const {'Accept': 'application/json'},
           ),
         ) {
     if (bearerToken != null && bearerToken.isNotEmpty) {
@@ -65,13 +65,16 @@ class StockApiClient {
       queryParameters: {'tab': tab},
     );
     final data = res.data;
-    final rawItems = data is Map<String, dynamic>
-        ? (data['items'] as List<dynamic>? ?? const [])
-        : const <dynamic>[];
-
+    if (data is! Map) {
+      return const [];
+    }
+    final rawItems = data['items'];
+    if (rawItems is! List) {
+      return const [];
+    }
     return rawItems
-        .whereType>()
-        .map(StockCardDto.fromJson)
+        .where((e) => e is Map)
+        .map((e) => StockCardDto.fromJson(Map<String, dynamic>.from(e as Map)))
         .toList();
   }
 }
