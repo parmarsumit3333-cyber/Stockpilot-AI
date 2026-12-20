@@ -19,7 +19,7 @@ jobs:
       - name: Scaffold Android project
         run: flutter create --org com.stockpilot --platforms=android .
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - run: flutter build apk --debug --dart-define=API_BASE_URL=${{ vars.API_BASE_URL }}
       - uses: actions/upload-artifact@v4
         with:
           name: stockpilot-ai-debug-apk
